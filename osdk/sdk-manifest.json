@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ipaddress-actor-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiIpaddressActor",
+  "ontologySha256": "61c10b55577ebcd5a9a3f0c4df9d56347103cb67b67440561a8ecbfc29ecca08",
+  "ontologyMetadataSha256": "b744cc84d6c00b5a7fa5493c845fad10f419137c59829dabac8f7666bb711af6",
+  "sdkTreeSha256": "45ebe05f95e795e628c052bdb906cc379be174c14515f6a1f65b1c6f97feede7",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "aecc9206d3c5a4b0f76e0f7650ddbc8807cba409d52cc96dae08e3bd6e8b3432"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "a08eccb17dd55f4556d68ecce1c710b6ba80dfc1869372eb003864870d4fbf13"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "6aa0a8ffd7682fcd00b37c01e84ff89af32af2ec6df4143f1873c47e856f1bf0"
+    },
+    {
+      "path": "sdk/ontology/actions/analyzeIpBlockCoverage.ts",
+      "sha256": "87693c58c8e49b5d20c0b23acbf09c497c1e9fe7af156d482fa72c14d4fb269b"
+    },
+    {
+      "path": "sdk/ontology/actions/deployMeshObservatory.ts",
+      "sha256": "4b8a5c40d5eb1815935e617f5bd41ad2e62541f5018a71ec279cc43ea4413eb9"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestIpNetworkBlock.ts",
+      "sha256": "39ec69eb720a2455fbe1604e4b3fae9e7e4e4434ccb8bc3fb451112b21082391"
+    },
+    {
+      "path": "sdk/ontology/actions/publishActorManifest.ts",
+      "sha256": "b6aa8c80d6484bf5262abb7c8d09bcd93d4097f00259a0c5fea635fa1eb67422"
+    },
+    {
+      "path": "sdk/ontology/actions/seedKotobaEdnArtifact.ts",
+      "sha256": "c437de550bc859c75736b83d66e918d68bb83fec9c223b0f2ce2f93b7991a577"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "7b3f9344db1f38ad0a4d4a6428832798f7fddfc99e445f5c0a7f0f9309c6fe97"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "681a3f69b9c8bcb7a72021229e79a76c4673a4520a4448aaaf07976489a69a72"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorManifest.ts",
+      "sha256": "5b453e0e48ce1fad98622ce04db0c8f797a5a9111cc61e28f351a93245e748ab"
+    },
+    {
+      "path": "sdk/ontology/objects/IpAllocationRecord.ts",
+      "sha256": "eca1b221a26f46e76fe043d3646b7d3383d988f3ddbff227cba548f744f830cd"
+    },
+    {
+      "path": "sdk/ontology/objects/IpAnalysisResult.ts",
+      "sha256": "5406e33c9fa52acdd6de5c4ce76f36b657bcca6dbbe24fba88fff51e289a54e9"
+    },
+    {
+      "path": "sdk/ontology/objects/IpNetworkBlock.ts",
+      "sha256": "b9e6016a2568b153f16e905bac912929c337e3665d97280900f0c8bf483990cc"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaEdnArtifact.ts",
+      "sha256": "4b18f715f93ac4c434a6370e2a7d45fae94d97120ab5198e1aa47cb66d4874f4"
+    },
+    {
+      "path": "sdk/ontology/objects/MeshObservatoryNode.ts",
+      "sha256": "728bfea8eb8af76de322b8a0a568b0df71674fd1e580c9d3d8539eab4a326f70"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-ipaddress-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ipaddressactormesh.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-ipaddress-actor")
+  (:iri-base "https://itonami.cloud/ns/ipaddress-actor-mesh#")
+
+  (class :ipaddress-actor-mesh/IpNetworkBlock
+    (:extends [:kotoba/Resource])
+    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
+    (:primary-key :ipaddress-actor-mesh/entityId)
+    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/cidrNotation :ipaddress-actor-mesh/prefixLength :ipaddress-actor-mesh/rirSource :ipaddress-actor-mesh/ingestedAt :ipaddress-actor-mesh/isActive])
+    (:invariant "Every IpNetworkBlock must have a valid CIDR notation and a non-null RIR source; prefixLength must be between 0 and 128.")
+    (:meaning "governed-entity"))
+
+  (class :ipaddress-actor-mesh/IpAllocationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
+    (:primary-key :ipaddress-actor-mesh/entityId)
+    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/allocatedIp :ipaddress-actor-mesh/allocationDate :ipaddress-actor-mesh/allocationStatus :ipaddress-actor-mesh/parentBlockId])
+    (:invariant "A MeshObservatoryNode must be placed in exactly one tier and must have a valid spread zone configuration before deployment.")
+    (:meaning "observatory-node"))
+
+  (class :ipaddress-actor-mesh/MeshObservatoryNode
+    (:extends [:kotoba/Resource])
+    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
+    (:primary-key :ipaddress-actor-mesh/entityId)
+    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/nodeName :ipaddress-actor-mesh/placementTier :ipaddress-actor-mesh/spreadZone :ipaddress-actor-mesh/lastHeartbeat :ipaddress-actor-mesh/isOnline])
+    (:invariant "An ActorManifest must declare at least one trigger topic and all required capabilities must be resolvable in the KOTOBA capability registry.")
+    (:meaning "governed-artifact"))
+
+  (class :ipaddress-actor-mesh/ActorManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
+    (:primary-key :ipaddress-actor-mesh/entityId)
+    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/actorName :ipaddress-actor-mesh/actorVersion :ipaddress-actor-mesh/triggerTopic :ipaddress-actor-mesh/requiredCapabilities :ipaddress-actor-mesh/manifestHash])
+    (:invariant "An IpAllocationRecord's allocatedIp must fall within the CIDR range of its parent IpNetworkBlock.")
+    (:meaning "derived-record"))
+
+  (class :ipaddress-actor-mesh/IpAnalysisResult
+    (:extends [:kotoba/Resource])
+    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
+    (:primary-key :ipaddress-actor-mesh/entityId)
+    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/analyzedBlockCidr :ipaddress-actor-mesh/totalAddresses :ipaddress-actor-mesh/allocatedCount :ipaddress-actor-mesh/utilizationRatio :ipaddress-actor-mesh/analysisTimestamp])
+    (:invariant "A KotobaEdnArtifact must have a recordCount greater than zero and must be compiled to CID before being used as a mesh control datom source.")
+    (:meaning "data-artifact"))
+
+  (class :ipaddress-actor-mesh/KotobaEdnArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
+    (:primary-key :ipaddress-actor-mesh/entityId)
+    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/artifactPath :ipaddress-actor-mesh/artifactType :ipaddress-actor-mesh/recordCount :ipaddress-actor-mesh/lastModified :ipaddress-actor-mesh/isCompiled])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A KOTOBA EDN data artifact used for IP network data ingestion, seeding, and mesh control datoms."))
+
+  (relation :ipaddress-actor-mesh/containsNetworkBlock
+    (:from :ipaddress-actor-mesh/IpNetworkBlock)
+    (:to :ipaddress-actor-mesh/IpAllocationRecord)
+    (:foreign-key :ipaddress-actor-mesh/entityId))
+
+  (relation :ipaddress-actor-mesh/monitorsObservatoryNode
+    (:from :ipaddress-actor-mesh/MeshObservatoryNode)
+    (:to :ipaddress-actor-mesh/ActorManifest)
+    (:foreign-key :ipaddress-actor-mesh/entityId))
+
+  (relation :ipaddress-actor-mesh/producesAnalysisResult
+    (:from :ipaddress-actor-mesh/IpNetworkBlock)
+    (:to :ipaddress-actor-mesh/IpAnalysisResult)
+    (:foreign-key :ipaddress-actor-mesh/entityId))
+
+  (relation :ipaddress-actor-mesh/storesEdnArtifact
+    (:from :ipaddress-actor-mesh/MeshObservatoryNode)
+    (:to :ipaddress-actor-mesh/KotobaEdnArtifact)
+    (:foreign-key :ipaddress-actor-mesh/entityId))
+
+  (relation :ipaddress-actor-mesh/referencesActorManifest
+    (:from :ipaddress-actor-mesh/IpAnalysisResult)
+    (:to :ipaddress-actor-mesh/ActorManifest)
+    (:foreign-key :ipaddress-actor-mesh/entityId))
+
+  (action :ipaddress-actor-mesh/ingest-ip-network-block
+    (:target :ipaddress-actor-mesh/IpNetworkBlock)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh."))
+
+  (action :ipaddress-actor-mesh/analyze-ip-block-coverage
+    (:target :ipaddress-actor-mesh/IpAnalysisResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run analysis on an IP network block to compute utilization metrics and allocation statistics."))
+
+  (action :ipaddress-actor-mesh/deploy-mesh-observatory
+    (:target :ipaddress-actor-mesh/MeshObservatoryNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread."))
+
+  (action :ipaddress-actor-mesh/publish-actor-manifest
+    (:target :ipaddress-actor-mesh/ActorManifest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID."))
+
+  (action :ipaddress-actor-mesh/seed-kotoba-edn-artifact
+    (:target :ipaddress-actor-mesh/KotobaEdnArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initialize or seed a KOTOBA EDN artifact for IP network data ingestion."))
+
+)
