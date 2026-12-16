@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployMeshObservatory {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,11 +47,17 @@ export namespace deployMeshObservatory {
       nullable: false;
       type: 'string';
     };
-    isOnline: {
-      displayName: 'IsOnline';
+    isHealthy: {
+      displayName: 'IsHealthy';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    kseTopic: {
+      displayName: 'KseTopic';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     lastHeartbeat: {
       displayName: 'LastHeartbeat';
@@ -59,16 +71,22 @@ export namespace deployMeshObservatory {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     placementTier: {
       displayName: 'PlacementTier';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    spreadZone: {
-      displayName: 'SpreadZone';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +104,11 @@ export namespace deployMeshObservatory {
   };
 
   /**
-   * Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread.
+   * Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +119,19 @@ export namespace deployMeshObservatory {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOnline?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isHealthy: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly kseTopic?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly nodeName: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly placementTier: ActionParam.PrimitiveType<'string'>;
 
-    readonly spreadZone: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace deployMeshObservatory {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread.
+     * Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployMeshObservatory.Params,
@@ -132,29 +156,32 @@ export namespace deployMeshObservatory {
 }
 
 /**
- * Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread.
+ * Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOnline]
+ * @param {ActionParam.PrimitiveType<"boolean">} isHealthy
+ * @param {ActionParam.PrimitiveType<"string">} [kseTopic]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
  * @param {ActionParam.PrimitiveType<"string">} nodeName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} placementTier
- * @param {ActionParam.PrimitiveType<"string">} spreadZone
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deployMeshObservatory extends ActionDefinition<deployMeshObservatory.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployMeshObservatory';
-    description: 'Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread.';
+    description: 'Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription.';
     displayName: 'Deploy Mesh Observatory';
     modifiedEntities: {
       MeshObservatoryNode: {

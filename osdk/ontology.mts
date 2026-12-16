@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,145 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ipaddress-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objIpNetworkBlock = defineObject({
-  apiName: "IpNetworkBlock",
-  displayName: "IP Network Block",
-  pluralDisplayName: "IP Network Blocks",
-  description: "A CIDR-notation IP network block ingested from RIR or APNIC sources and stored in the KOTOBA mesh.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    cidrNotation: str(),
-    prefixLength: int(),
-    rirSource: str(),
-    ingestedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objIpAllocationRecord = defineObject({
   apiName: "IpAllocationRecord",
   displayName: "IP Allocation Record",
   pluralDisplayName: "IP Allocation Records",
-  description: "An individual IP address allocation event tracked within a network block, sourced from APNIC or RIR data.",
+  description: "A single IP network block allocation tracked by a regional internet registry (APNIC, ARIN, RIPE, LACNIC, AFRINIC).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    allocatedIp: str(),
+    cidrBlock: str(),
+    registryName: str(),
     allocationDate: ts(),
-    allocationStatus: str(),
-    parentBlockId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    status: str(),
+    addressCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objMeshObservatoryNode = defineObject({
-  apiName: "MeshObservatoryNode",
-  displayName: "Mesh Observatory Node",
-  pluralDisplayName: "Mesh Observatory Nodes",
-  description: "A KOTOBA mesh observatory node running on KSE that processes IP address actor triggers and publishes control datoms.",
+export const objIpNetworkBlock = defineObject({
+  apiName: "IpNetworkBlock",
+  displayName: "IP Network Block",
+  pluralDisplayName: "IP Network Blocks",
+  description: "A merged or aggregated view of multiple IP allocation records forming a contiguous network block for analysis.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    nodeName: str(),
-    placementTier: str(),
-    spreadZone: str(),
-    lastHeartbeat: ts(),
-    isOnline: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objActorManifest = defineObject({
-  apiName: "ActorManifest",
-  displayName: "Actor Manifest",
-  pluralDisplayName: "Actor Manifests",
-  description: "A KOTOBA actor manifest artifact that defines the actor's components, triggers, and capabilities for the ipaddress domain.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    actorName: str(),
-    actorVersion: str(),
-    triggerTopic: str(),
-    requiredCapabilities: str(),
-    manifestHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    aggregateCidr: str(),
+    coverageRatio: dbl(),
+    lastMergedAt: ts(),
+    isContiguous: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,21 +181,50 @@ export const objIpAnalysisResult = defineObject({
   apiName: "IpAnalysisResult",
   displayName: "IP Analysis Result",
   pluralDisplayName: "IP Analysis Results",
-  description: "The output of an IP address analysis run, containing computed metrics and classifications for a network block.",
+  description: "Output of the analyzeIpBlockCoverage action — coverage metrics, fragmentation score, and anomaly flags for a network block.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    analyzedBlockCidr: str(),
-    totalAddresses: int(),
-    allocatedCount: int(),
-    utilizationRatio: dbl(),
+    fragmentationScore: dbl(),
+    anomalyCount: int(),
     analysisTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    hasAnomalies: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMeshObservatoryNode = defineObject({
+  apiName: "MeshObservatoryNode",
+  displayName: "Mesh Observatory Node",
+  pluralDisplayName: "Mesh Observatory Nodes",
+  description: "A node in the KOToba mesh observatory that monitors actor health, KSE topics, and edge-tier placement.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nodeName: str(),
+    placementTier: str(),
+    isHealthy: bool(),
+    lastHeartbeat: ts(),
+    kseTopic: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,57 +234,107 @@ export const objKotobaEdnArtifact = defineObject({
   apiName: "KotobaEdnArtifact",
   displayName: "Kotoba EDN Artifact",
   pluralDisplayName: "Kotoba EDN Artifacts",
-  description: "A KOTOBA EDN data artifact used for IP network data ingestion, seeding, and mesh control datoms.",
+  description: "An EDN-format artifact produced by the actor pipeline — seed data, merged network data, or published manifests.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactPath: str(),
     artifactType: str(),
-    recordCount: int(),
-    lastModified: ts(),
-    isCompiled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contentDigest: str(),
+    isPublished: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsNetworkBlock = defineLink({
-  apiName: "containsNetworkBlock",
+export const objActorManifest = defineObject({
+  apiName: "ActorManifest",
+  displayName: "Actor Manifest",
+  pluralDisplayName: "Actor Manifests",
+  description: "The actor-manifest.jsonld artifact describing actor identity, capabilities, and DID binding.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    actorDid: str(),
+    manifestVersion: str(),
+    capabilities: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkContainsAllocation = defineLink({
+  apiName: "containsAllocation",
   one: {
     object: objIpNetworkBlock,
     metadata: {
-      apiName: "allocationRecords",
-      displayName: "allocationRecords",
-      pluralDisplayName: "allocationRecords",
+      apiName: "childRecords",
+      displayName: "childRecords",
+      pluralDisplayName: "childRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIpAllocationRecord,
     metadata: {
-      apiName: "parentNetworkBlock",
-      displayName: "parentNetworkBlock",
-      pluralDisplayName: "parentNetworkBlock",
+      apiName: "parentBlock",
+      displayName: "parentBlock",
+      pluralDisplayName: "parentBlock",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMonitorsObservatoryNode = defineLink({
-  apiName: "monitorsObservatoryNode",
+export const linkProducesAnalysis = defineLink({
+  apiName: "producesAnalysis",
+  one: {
+    object: objIpNetworkBlock,
+    metadata: {
+      apiName: "analysisResults",
+      displayName: "analysisResults",
+      pluralDisplayName: "analysisResults",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIpAnalysisResult,
+    metadata: {
+      apiName: "analyzedBlock",
+      displayName: "analyzedBlock",
+      pluralDisplayName: "analyzedBlock",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMonitorsNode = defineLink({
+  apiName: "monitorsNode",
   one: {
     object: objMeshObservatoryNode,
     metadata: {
-      apiName: "managedManifests",
-      displayName: "managedManifests",
-      pluralDisplayName: "managedManifests",
+      apiName: "monitoredManifests",
+      displayName: "monitoredManifests",
+      pluralDisplayName: "monitoredManifests",
       visibility: "NORMAL",
     },
   },
@@ -269,86 +350,109 @@ export const linkMonitorsObservatoryNode = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProducesAnalysisResult = defineLink({
-  apiName: "producesAnalysisResult",
+export const linkEmitsArtifact = defineLink({
+  apiName: "emitsArtifact",
   one: {
-    object: objIpNetworkBlock,
+    object: objActorManifest,
     metadata: {
-      apiName: "analysisResults",
-      displayName: "analysisResults",
-      pluralDisplayName: "analysisResults",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIpAnalysisResult,
-    metadata: {
-      apiName: "analyzedNetworkBlock",
-      displayName: "analyzedNetworkBlock",
-      pluralDisplayName: "analyzedNetworkBlock",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkStoresEdnArtifact = defineLink({
-  apiName: "storesEdnArtifact",
-  one: {
-    object: objMeshObservatoryNode,
-    metadata: {
-      apiName: "storedArtifacts",
-      displayName: "storedArtifacts",
-      pluralDisplayName: "storedArtifacts",
+      apiName: "emittedArtifacts",
+      displayName: "emittedArtifacts",
+      pluralDisplayName: "emittedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objKotobaEdnArtifact,
     metadata: {
-      apiName: "storageNode",
-      displayName: "storageNode",
-      pluralDisplayName: "storageNode",
+      apiName: "emittingManifest",
+      displayName: "emittingManifest",
+      pluralDisplayName: "emittingManifest",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkReferencesActorManifest = defineLink({
-  apiName: "referencesActorManifest",
+export const linkSeedsBlock = defineLink({
+  apiName: "seedsBlock",
   one: {
-    object: objIpAnalysisResult,
+    object: objKotobaEdnArtifact,
     metadata: {
-      apiName: "referencedManifests",
-      displayName: "referencedManifests",
-      pluralDisplayName: "referencedManifests",
+      apiName: "seededBlocks",
+      displayName: "seededBlocks",
+      pluralDisplayName: "seededBlocks",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objActorManifest,
+    object: objIpNetworkBlock,
     metadata: {
-      apiName: "referencingResult",
-      displayName: "referencingResult",
-      pluralDisplayName: "referencingResult",
+      apiName: "seedSource",
+      displayName: "seedSource",
+      pluralDisplayName: "seedSource",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ipaddressActorOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ipaddressActorOntologyGovernedRecords",
+      displayName: "ipaddressActorOntologyGovernedRecords",
+      pluralDisplayName: "ipaddressActorOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIpAllocationRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ipaddressActorOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ipaddressActorOntologyDomainItems",
+      displayName: "ipaddressActorOntologyDomainItems",
+      pluralDisplayName: "ipaddressActorOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIpAllocationRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionIngestIpNetworkBlock = defineCreateObjectAction({
-  objectType: objIpNetworkBlock,
+  objectType: objIpAllocationRecord,
   apiName: "ingest-ip-network-block",
   displayName: "Ingest IP Network Block",
-  description: "Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh.",
+  description: "Ingest a new IP allocation record from APNIC or other registry data into the ontology.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cidrNotation: reqStr(),
-    prefixLength: reqInt(),
-    rirSource: reqStr(),
+    cidrBlock: reqStr(),
+    registryName: reqStr(),
+    allocationDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +465,13 @@ export const actionAnalyzeIpBlockCoverage = defineCreateObjectAction({
   objectType: objIpAnalysisResult,
   apiName: "analyze-ip-block-coverage",
   displayName: "Analyze IP Block Coverage",
-  description: "Run analysis on an IP network block to compute utilization metrics and allocation statistics.",
+  description: "Run coverage analysis on an IP network block, producing fragmentation and anomaly metrics.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    analyzedBlockCidr: reqStr(),
-    totalAddresses: reqInt(),
-    allocatedCount: reqInt(),
+    fragmentationScore: reqDbl(),
+    anomalyCount: reqInt(),
+    analysisTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,13 +484,13 @@ export const actionDeployMeshObservatory = defineCreateObjectAction({
   objectType: objMeshObservatoryNode,
   apiName: "deploy-mesh-observatory",
   displayName: "Deploy Mesh Observatory",
-  description: "Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread.",
+  description: "Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     nodeName: reqStr(),
     placementTier: reqStr(),
-    spreadZone: reqStr(),
+    isHealthy: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,13 +503,13 @@ export const actionPublishActorManifest = defineCreateObjectAction({
   objectType: objActorManifest,
   apiName: "publish-actor-manifest",
   displayName: "Publish Actor Manifest",
-  description: "Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID.",
+  description: "Publish or update the actor-manifest.jsonld with current capabilities and DID binding.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    actorName: reqStr(),
-    actorVersion: reqStr(),
-    triggerTopic: reqStr(),
+    actorDid: reqStr(),
+    manifestVersion: reqStr(),
+    capabilities: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +522,13 @@ export const actionSeedKotobaEdnArtifact = defineCreateObjectAction({
   objectType: objKotobaEdnArtifact,
   apiName: "seed-kotoba-edn-artifact",
   displayName: "Seed Kotoba EDN Artifact",
-  description: "Initialize or seed a KOTOBA EDN artifact for IP network data ingestion.",
+  description: "Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactPath: reqStr(),
     artifactType: reqStr(),
-    recordCount: reqInt(),
+    contentDigest: reqStr(),
+    isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

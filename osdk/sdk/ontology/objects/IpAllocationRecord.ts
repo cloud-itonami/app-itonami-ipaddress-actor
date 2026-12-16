@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IpNetworkBlock } from './IpNetworkBlock.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +19,35 @@ import type {
 
 export namespace IpAllocationRecord {
   export type PropertyKeys =
-    | 'allocatedIp'
+    | 'addressCount'
     | 'allocationDate'
-    | 'allocationStatus'
+    | 'canonicalTargetId'
+    | 'cidrBlock'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'parentBlockId'
+    | 'ontologyVerificationState'
+    | 'registryName'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentNetworkBlock: $SingleLinkAccessor<IpNetworkBlock>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly parentBlock: $SingleLinkAccessor<IpNetworkBlock>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedIp'
+     *   display name: 'AddressCount'
      */
-    readonly allocatedIp: $PropType['string'] | undefined;
+    readonly addressCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +57,15 @@ export namespace IpAllocationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AllocationStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allocationStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CidrBlock'
+     */
+    readonly cidrBlock: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +99,27 @@ export namespace IpAllocationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ParentBlockId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly parentBlockId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistryName'
+     */
+    readonly registryName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +162,7 @@ export interface IpAllocationRecord extends $ObjectTypeDefinition {
     strictProps: IpAllocationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IpAllocationRecord';
-    description: 'An individual IP address allocation event tracked within a network block, sourced from APNIC or RIR data.';
+    description: 'A single IP network block allocation tracked by a regional internet registry (APNIC, ARIN, RIPE, LACNIC, AFRINIC).';
     displayName: 'IP Allocation Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +171,15 @@ export interface IpAllocationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentNetworkBlock: $ObjectMetadata.Link<IpNetworkBlock, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      parentBlock: $ObjectMetadata.Link<IpNetworkBlock, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +188,9 @@ export interface IpAllocationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedIp'
+       *   display name: 'AddressCount'
        */
-      allocatedIp: $PropertyDef<'string', 'nullable', 'single'>;
+      addressCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +200,15 @@ export interface IpAllocationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocationStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      allocationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CidrBlock'
+       */
+      cidrBlock: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +242,27 @@ export interface IpAllocationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParentBlockId'
+       *   display name: 'OntologyVerificationState'
        */
-      parentBlockId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistryName'
+       */
+      registryName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

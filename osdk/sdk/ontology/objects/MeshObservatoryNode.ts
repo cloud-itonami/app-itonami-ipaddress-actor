@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorManifest } from './ActorManifest.js';
-import type { KotobaEdnArtifact } from './KotobaEdnArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace MeshObservatoryNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnline'
+    | 'isHealthy'
+    | 'kseTopic'
     | 'lastHeartbeat'
     | 'nodeName'
+    | 'ontologyVerificationState'
     | 'placementTier'
-    | 'spreadZone'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly managedManifests: ActorManifest.ObjectSet;
-    readonly storedArtifacts: KotobaEdnArtifact.ObjectSet;
+    readonly monitoredManifests: ActorManifest.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +77,15 @@ export namespace MeshObservatoryNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'IsHealthy'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly isHealthy: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'KseTopic'
+     */
+    readonly kseTopic: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +101,21 @@ export namespace MeshObservatoryNode {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PlacementTier'
      */
     readonly placementTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpreadZone'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly spreadZone: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface MeshObservatoryNode extends $ObjectTypeDefinition {
     strictProps: MeshObservatoryNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MeshObservatoryNode';
-    description: 'A KOTOBA mesh observatory node running on KSE that processes IP address actor triggers and publishes control datoms.';
+    description: 'A node in the KOToba mesh observatory that monitors actor health, KSE topics, and edge-tier placement.';
     displayName: 'Mesh Observatory Node';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface MeshObservatoryNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      managedManifests: $ObjectMetadata.Link<ActorManifest, true>;
-      storedArtifacts: $ObjectMetadata.Link<KotobaEdnArtifact, true>;
+      monitoredManifests: $ObjectMetadata.Link<ActorManifest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +218,15 @@ export interface MeshObservatoryNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'IsHealthy'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'KseTopic'
+       */
+      kseTopic: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +242,21 @@ export interface MeshObservatoryNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PlacementTier'
        */
       placementTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpreadZone'
+       *   display name: 'RepositoryAnchorId'
        */
-      spreadZone: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

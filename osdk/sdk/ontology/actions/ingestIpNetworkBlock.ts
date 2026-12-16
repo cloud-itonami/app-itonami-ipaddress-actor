@@ -11,8 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestIpNetworkBlock {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cidrNotation: {
-      displayName: 'CidrNotation';
+    addressCount: {
+      displayName: 'AddressCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    allocationDate: {
+      displayName: 'AllocationDate';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cidrBlock: {
+      displayName: 'CidrBlock';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,28 +65,28 @@ export namespace ingestIpNetworkBlock {
       nullable: false;
       type: 'string';
     };
-    ingestedAt: {
-      displayName: 'IngestedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    registryName: {
+      displayName: 'RegistryName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    prefixLength: {
-      displayName: 'PrefixLength';
+    status: {
+      displayName: 'Status';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    rirSource: {
-      displayName: 'RirSource';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +104,16 @@ export namespace ingestIpNetworkBlock {
   };
 
   /**
-   * Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh.
+   * Ingest a new IP allocation record from APNIC or other registry data into the ontology.
    */
   export interface Params {
-    readonly cidrNotation: ActionParam.PrimitiveType<'string'>;
+    readonly addressCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly allocationDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cidrBlock: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +125,13 @@ export namespace ingestIpNetworkBlock {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly registryName: ActionParam.PrimitiveType<'string'>;
 
-    readonly prefixLength: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly rirSource: ActionParam.PrimitiveType<'string'>;
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace ingestIpNetworkBlock {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh.
+     * Ingest a new IP allocation record from APNIC or other registry data into the ontology.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestIpNetworkBlock.Params,
@@ -132,32 +156,35 @@ export namespace ingestIpNetworkBlock {
 }
 
 /**
- * Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh.
+ * Ingest a new IP allocation record from APNIC or other registry data into the ontology.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cidrNotation
+ * @param {ActionParam.PrimitiveType<"integer">} [addressCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} allocationDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cidrBlock
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"integer">} prefixLength
- * @param {ActionParam.PrimitiveType<"string">} rirSource
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} registryName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestIpNetworkBlock extends ActionDefinition<ingestIpNetworkBlock.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestIpNetworkBlock';
-    description: 'Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh.';
+    description: 'Ingest a new IP allocation record from APNIC or other registry data into the ontology.';
     displayName: 'Ingest IP Network Block';
     modifiedEntities: {
-      IpNetworkBlock: {
+      IpAllocationRecord: {
         created: true;
         modified: false;
       };

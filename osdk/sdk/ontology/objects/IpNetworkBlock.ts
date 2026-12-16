@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IpAllocationRecord } from './IpAllocationRecord.js';
 import type { IpAnalysisResult } from './IpAnalysisResult.js';
+import type { KotobaEdnArtifact } from './KotobaEdnArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +19,46 @@ import type {
 
 export namespace IpNetworkBlock {
   export type PropertyKeys =
-    | 'cidrNotation'
+    | 'aggregateCidr'
+    | 'canonicalTargetId'
+    | 'coverageRatio'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestedAt'
-    | 'isActive'
-    | 'prefixLength'
-    | 'rirSource'
+    | 'isContiguous'
+    | 'lastMergedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly allocationRecords: IpAllocationRecord.ObjectSet;
     readonly analysisResults: IpAnalysisResult.ObjectSet;
+    readonly childRecords: IpAllocationRecord.ObjectSet;
+    readonly seedSource: $SingleLinkAccessor<KotobaEdnArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CidrNotation'
+     *   display name: 'AggregateCidr'
      */
-    readonly cidrNotation: $PropType['string'] | undefined;
+    readonly aggregateCidr: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageRatio'
+     */
+    readonly coverageRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +92,27 @@ export namespace IpNetworkBlock {
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'IsContiguous'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly isContiguous: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastMergedAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastMergedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PrefixLength'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly prefixLength: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RirSource'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rirSource: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface IpNetworkBlock extends $ObjectTypeDefinition {
     strictProps: IpNetworkBlock.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IpNetworkBlock';
-    description: 'A CIDR-notation IP network block ingested from RIR or APNIC sources and stored in the KOTOBA mesh.';
+    description: 'A merged or aggregated view of multiple IP allocation records forming a contiguous network block for analysis.';
     displayName: 'IP Network Block';
     icon: {
       type: 'blueprint';
@@ -148,14 +164,15 @@ export interface IpNetworkBlock extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      allocationRecords: $ObjectMetadata.Link<IpAllocationRecord, true>;
       analysisResults: $ObjectMetadata.Link<IpAnalysisResult, true>;
+      childRecords: $ObjectMetadata.Link<IpAllocationRecord, true>;
+      seedSource: $ObjectMetadata.Link<KotobaEdnArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +181,21 @@ export interface IpNetworkBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CidrNotation'
+       *   display name: 'AggregateCidr'
        */
-      cidrNotation: $PropertyDef<'string', 'nullable', 'single'>;
+      aggregateCidr: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageRatio'
+       */
+      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +229,27 @@ export interface IpNetworkBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'IsContiguous'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isContiguous: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastMergedAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastMergedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PrefixLength'
+       *   display name: 'OntologyVerificationState'
        */
-      prefixLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RirSource'
+       *   display name: 'RepositoryAnchorId'
        */
-      rirSource: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

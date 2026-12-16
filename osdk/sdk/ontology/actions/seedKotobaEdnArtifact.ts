@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace seedKotobaEdnArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactPath: {
-      displayName: 'ArtifactPath';
+    artifactType: {
+      displayName: 'ArtifactType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    artifactType: {
-      displayName: 'ArtifactType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contentDigest: {
+      displayName: 'ContentDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +59,23 @@ export namespace seedKotobaEdnArtifact {
       nullable: false;
       type: 'string';
     };
-    isCompiled: {
-      displayName: 'IsCompiled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastModified: {
-      displayName: 'LastModified';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    recordCount: {
-      displayName: 'RecordCount';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +92,14 @@ export namespace seedKotobaEdnArtifact {
   };
 
   /**
-   * Initialize or seed a KOTOBA EDN artifact for IP network data ingestion.
+   * Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution.
    */
   export interface Params {
-    readonly artifactPath: ActionParam.PrimitiveType<'string'>;
-
     readonly artifactType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +111,11 @@ export namespace seedKotobaEdnArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompiled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace seedKotobaEdnArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initialize or seed a KOTOBA EDN artifact for IP network data ingestion.
+     * Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: seedKotobaEdnArtifact.Params,
@@ -132,29 +140,30 @@ export namespace seedKotobaEdnArtifact {
 }
 
 /**
- * Initialize or seed a KOTOBA EDN artifact for IP network data ingestion.
+ * Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactPath
  * @param {ActionParam.PrimitiveType<"string">} artifactType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompiled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"integer">} recordCount
+ * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface seedKotobaEdnArtifact extends ActionDefinition<seedKotobaEdnArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'seedKotobaEdnArtifact';
-    description: 'Initialize or seed a KOTOBA EDN artifact for IP network data ingestion.';
+    description: 'Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution.';
     displayName: 'Seed Kotoba EDN Artifact';
     modifiedEntities: {
       KotobaEdnArtifact: {
