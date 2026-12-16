@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.ipaddressactormesh.ontology
+(ontology cloud.itonami.ipaddressactorontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-ipaddress-actor")
-  (:iri-base "https://itonami.cloud/ns/ipaddress-actor-mesh#")
+  (:iri-base "https://itonami.cloud/ns/ipaddress-actor-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :ipaddress-actor-mesh/IpNetworkBlock
+  (class :ipaddress-actor-ontology/IpAllocationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
-    (:primary-key :ipaddress-actor-mesh/entityId)
-    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/cidrNotation :ipaddress-actor-mesh/prefixLength :ipaddress-actor-mesh/rirSource :ipaddress-actor-mesh/ingestedAt :ipaddress-actor-mesh/isActive])
-    (:invariant "Every IpNetworkBlock must have a valid CIDR notation and a non-null RIR source; prefixLength must be between 0 and 128.")
-    (:meaning "governed-entity"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ipaddress-actor-ontology/entityId)
+    (:required [:ipaddress-actor-ontology/entityId :ipaddress-actor-ontology/cidrBlock :ipaddress-actor-ontology/registryName :ipaddress-actor-ontology/allocationDate :ipaddress-actor-ontology/status :ipaddress-actor-ontology/addressCount])
+    (:invariant "∀ record ∈ IpAllocationRecord: registryName ∈ {APNIC, ARIN, RIPE, LACNIC, AFRINIC} ∧ ¬∃ (r1, r2) ∈ IpAllocationRecord × IpAllocationRecord:")
+    (:meaning "Enforces that every IpAllocationRecord is traceable to a recognized IANA regional registry and that CIDR blocks do not overlap within the sa"))
 
-  (class :ipaddress-actor-mesh/IpAllocationRecord
+  (class :ipaddress-actor-ontology/IpNetworkBlock
     (:extends [:kotoba/Resource])
-    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
-    (:primary-key :ipaddress-actor-mesh/entityId)
-    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/allocatedIp :ipaddress-actor-mesh/allocationDate :ipaddress-actor-mesh/allocationStatus :ipaddress-actor-mesh/parentBlockId])
-    (:invariant "A MeshObservatoryNode must be placed in exactly one tier and must have a valid spread zone configuration before deployment.")
-    (:meaning "observatory-node"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ipaddress-actor-ontology/entityId)
+    (:required [:ipaddress-actor-ontology/entityId :ipaddress-actor-ontology/aggregateCidr :ipaddress-actor-ontology/coverageRatio :ipaddress-actor-ontology/lastMergedAt :ipaddress-actor-ontology/isContiguous])
+    (:invariant "∀ node ∈ MeshObservatoryNode: isHealthy(node) = true → (now() - lastHeartbeat(node)) < stalenessThreshold ∧ placementTier(node) ∈ {edge, zon")
+    (:meaning "Guarantees that a MeshObservatoryNode is considered healthy only if its lastHeartbeat is within the configured staleness window and its plac"))
 
-  (class :ipaddress-actor-mesh/MeshObservatoryNode
+  (class :ipaddress-actor-ontology/IpAnalysisResult
     (:extends [:kotoba/Resource])
-    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
-    (:primary-key :ipaddress-actor-mesh/entityId)
-    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/nodeName :ipaddress-actor-mesh/placementTier :ipaddress-actor-mesh/spreadZone :ipaddress-actor-mesh/lastHeartbeat :ipaddress-actor-mesh/isOnline])
-    (:invariant "An ActorManifest must declare at least one trigger topic and all required capabilities must be resolvable in the KOTOBA capability registry.")
-    (:meaning "governed-artifact"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ipaddress-actor-ontology/entityId)
+    (:required [:ipaddress-actor-ontology/entityId :ipaddress-actor-ontology/fragmentationScore :ipaddress-actor-ontology/anomalyCount :ipaddress-actor-ontology/analysisTimestamp :ipaddress-actor-ontology/hasAnomalies])
+    (:invariant "∀ artifact ∈ KotobaEdnArtifact: isPublished(artifact) = true → contentDigest(artifact) = recomputeDigest(artifact) ∧ isPublished(emittingMan")
+    (:meaning "Ensures that a KotobaEdnArtifact cannot be marked as published unless its contentDigest matches the digest computed at creation time and the"))
 
-  (class :ipaddress-actor-mesh/ActorManifest
+  (class :ipaddress-actor-ontology/MeshObservatoryNode
     (:extends [:kotoba/Resource])
-    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
-    (:primary-key :ipaddress-actor-mesh/entityId)
-    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/actorName :ipaddress-actor-mesh/actorVersion :ipaddress-actor-mesh/triggerTopic :ipaddress-actor-mesh/requiredCapabilities :ipaddress-actor-mesh/manifestHash])
-    (:invariant "An IpAllocationRecord's allocatedIp must fall within the CIDR range of its parent IpNetworkBlock.")
-    (:meaning "derived-record"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ipaddress-actor-ontology/entityId)
+    (:required [:ipaddress-actor-ontology/entityId :ipaddress-actor-ontology/nodeName :ipaddress-actor-ontology/placementTier :ipaddress-actor-ontology/isHealthy :ipaddress-actor-ontology/lastHeartbeat :ipaddress-actor-ontology/kseTopic])
+    (:invariant "∀ result ∈ IpAnalysisResult: analysisTimestamp(result) ≥ lastMergedAt(analyzedBlock(result))")
+    (:meaning "Prevents stale analysis results from being used as authoritative — an IpAnalysisResult must be recomputed if the underlying IpNetworkBlock h"))
 
-  (class :ipaddress-actor-mesh/IpAnalysisResult
+  (class :ipaddress-actor-ontology/KotobaEdnArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
-    (:primary-key :ipaddress-actor-mesh/entityId)
-    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/analyzedBlockCidr :ipaddress-actor-mesh/totalAddresses :ipaddress-actor-mesh/allocatedCount :ipaddress-actor-mesh/utilizationRatio :ipaddress-actor-mesh/analysisTimestamp])
-    (:invariant "A KotobaEdnArtifact must have a recordCount greater than zero and must be compiled to CID before being used as a mesh control datom source.")
-    (:meaning "data-artifact"))
-
-  (class :ipaddress-actor-mesh/KotobaEdnArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:ipaddress-actor-mesh/DomainGovernedArtifact])
-    (:primary-key :ipaddress-actor-mesh/entityId)
-    (:required [:ipaddress-actor-mesh/entityId :ipaddress-actor-mesh/artifactPath :ipaddress-actor-mesh/artifactType :ipaddress-actor-mesh/recordCount :ipaddress-actor-mesh/lastModified :ipaddress-actor-mesh/isCompiled])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ipaddress-actor-ontology/entityId)
+    (:required [:ipaddress-actor-ontology/entityId :ipaddress-actor-ontology/artifactType :ipaddress-actor-ontology/contentDigest :ipaddress-actor-ontology/isPublished])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A KOTOBA EDN data artifact used for IP network data ingestion, seeding, and mesh control datoms."))
+    (:meaning "An EDN-format artifact produced by the actor pipeline — seed data, merged network data, or published manifests."))
 
-  (relation :ipaddress-actor-mesh/containsNetworkBlock
-    (:from :ipaddress-actor-mesh/IpNetworkBlock)
-    (:to :ipaddress-actor-mesh/IpAllocationRecord)
-    (:foreign-key :ipaddress-actor-mesh/entityId))
+  (class :ipaddress-actor-ontology/ActorManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ipaddress-actor-ontology/entityId)
+    (:required [:ipaddress-actor-ontology/entityId :ipaddress-actor-ontology/actorDid :ipaddress-actor-ontology/manifestVersion :ipaddress-actor-ontology/capabilities :ipaddress-actor-ontology/publishedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The actor-manifest.jsonld artifact describing actor identity, capabilities, and DID binding."))
 
-  (relation :ipaddress-actor-mesh/monitorsObservatoryNode
-    (:from :ipaddress-actor-mesh/MeshObservatoryNode)
-    (:to :ipaddress-actor-mesh/ActorManifest)
-    (:foreign-key :ipaddress-actor-mesh/entityId))
+  (relation :ipaddress-actor-ontology/containsAllocation
+    (:from :ipaddress-actor-ontology/IpNetworkBlock)
+    (:to :ipaddress-actor-ontology/IpAllocationRecord)
+    (:foreign-key :ipaddress-actor-ontology/entityId))
 
-  (relation :ipaddress-actor-mesh/producesAnalysisResult
-    (:from :ipaddress-actor-mesh/IpNetworkBlock)
-    (:to :ipaddress-actor-mesh/IpAnalysisResult)
-    (:foreign-key :ipaddress-actor-mesh/entityId))
+  (relation :ipaddress-actor-ontology/producesAnalysis
+    (:from :ipaddress-actor-ontology/IpNetworkBlock)
+    (:to :ipaddress-actor-ontology/IpAnalysisResult)
+    (:foreign-key :ipaddress-actor-ontology/entityId))
 
-  (relation :ipaddress-actor-mesh/storesEdnArtifact
-    (:from :ipaddress-actor-mesh/MeshObservatoryNode)
-    (:to :ipaddress-actor-mesh/KotobaEdnArtifact)
-    (:foreign-key :ipaddress-actor-mesh/entityId))
+  (relation :ipaddress-actor-ontology/monitorsNode
+    (:from :ipaddress-actor-ontology/MeshObservatoryNode)
+    (:to :ipaddress-actor-ontology/ActorManifest)
+    (:foreign-key :ipaddress-actor-ontology/entityId))
 
-  (relation :ipaddress-actor-mesh/referencesActorManifest
-    (:from :ipaddress-actor-mesh/IpAnalysisResult)
-    (:to :ipaddress-actor-mesh/ActorManifest)
-    (:foreign-key :ipaddress-actor-mesh/entityId))
+  (relation :ipaddress-actor-ontology/emitsArtifact
+    (:from :ipaddress-actor-ontology/ActorManifest)
+    (:to :ipaddress-actor-ontology/KotobaEdnArtifact)
+    (:foreign-key :ipaddress-actor-ontology/entityId))
 
-  (action :ipaddress-actor-mesh/ingest-ip-network-block
-    (:target :ipaddress-actor-mesh/IpNetworkBlock)
+  (relation :ipaddress-actor-ontology/seedsBlock
+    (:from :ipaddress-actor-ontology/KotobaEdnArtifact)
+    (:to :ipaddress-actor-ontology/IpNetworkBlock)
+    (:foreign-key :ipaddress-actor-ontology/entityId))
+
+  (cross-relation :ipaddress-actor-ontology/ipaddressActorOntologyToRepositoryAnchor
+    (:from :ipaddress-actor-ontology/IpAllocationRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :ipaddress-actor-ontology/repositoryAnchorId))
+
+  (cross-relation :ipaddress-actor-ontology/ipaddressActorOntologyToCanonicalParent
+    (:from :ipaddress-actor-ontology/IpAllocationRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :ipaddress-actor-ontology/canonicalTargetId))
+
+  (action :ipaddress-actor-ontology/ingest-ip-network-block
+    (:target :ipaddress-actor-ontology/IpAllocationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh."))
+    (:meaning "Ingest a new IP allocation record from APNIC or other registry data into the ontology."))
 
-  (action :ipaddress-actor-mesh/analyze-ip-block-coverage
-    (:target :ipaddress-actor-mesh/IpAnalysisResult)
+  (action :ipaddress-actor-ontology/analyze-ip-block-coverage
+    (:target :ipaddress-actor-ontology/IpAnalysisResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run analysis on an IP network block to compute utilization metrics and allocation statistics."))
+    (:meaning "Run coverage analysis on an IP network block, producing fragmentation and anomaly metrics."))
 
-  (action :ipaddress-actor-mesh/deploy-mesh-observatory
-    (:target :ipaddress-actor-mesh/MeshObservatoryNode)
+  (action :ipaddress-actor-ontology/deploy-mesh-observatory
+    (:target :ipaddress-actor-ontology/MeshObservatoryNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread."))
+    (:meaning "Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription."))
 
-  (action :ipaddress-actor-mesh/publish-actor-manifest
-    (:target :ipaddress-actor-mesh/ActorManifest)
+  (action :ipaddress-actor-ontology/publish-actor-manifest
+    (:target :ipaddress-actor-ontology/ActorManifest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID."))
+    (:meaning "Publish or update the actor-manifest.jsonld with current capabilities and DID binding."))
 
-  (action :ipaddress-actor-mesh/seed-kotoba-edn-artifact
-    (:target :ipaddress-actor-mesh/KotobaEdnArtifact)
+  (action :ipaddress-actor-ontology/seed-kotoba-edn-artifact
+    (:target :ipaddress-actor-ontology/KotobaEdnArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initialize or seed a KOTOBA EDN artifact for IP network data ingestion."))
+    (:meaning "Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution."))
 
 )

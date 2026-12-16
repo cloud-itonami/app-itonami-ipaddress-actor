@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MeshObservatoryNode } from './MeshObservatoryNode.js';
-import type { IpAnalysisResult } from './IpAnalysisResult.js';
+import type { KotobaEdnArtifact } from './KotobaEdnArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,45 @@ import type {
 
 export namespace ActorManifest {
   export type PropertyKeys =
-    | 'actorName'
-    | 'actorVersion'
+    | 'actorDid'
+    | 'canonicalTargetId'
+    | 'capabilities'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'manifestHash'
-    | 'requiredCapabilities'
-    | 'triggerTopic'
+    | 'manifestVersion'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly emittedArtifacts: KotobaEdnArtifact.ObjectSet;
     readonly monitoringNode: $SingleLinkAccessor<MeshObservatoryNode>;
-    readonly referencingResult: $SingleLinkAccessor<IpAnalysisResult>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorName'
+     *   display name: 'ActorDid'
      */
-    readonly actorName: $PropType['string'] | undefined;
+    readonly actorDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ActorVersion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorVersion: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Capabilities'
+     */
+    readonly capabilities: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +90,27 @@ export namespace ActorManifest {
     /**
      *   property status: active
      *
-     *   display name: 'ManifestHash'
+     *   display name: 'ManifestVersion'
      */
-    readonly manifestHash: $PropType['string'] | undefined;
+    readonly manifestVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiredCapabilities'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiredCapabilities: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriggerTopic'
+     *   display name: 'PublishedAt'
      */
-    readonly triggerTopic: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface ActorManifest extends $ObjectTypeDefinition {
     strictProps: ActorManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorManifest';
-    description: "A KOTOBA actor manifest artifact that defines the actor's components, triggers, and capabilities for the ipaddress domain.";
+    description: 'The actor-manifest.jsonld artifact describing actor identity, capabilities, and DID binding.';
     displayName: 'Actor Manifest';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface ActorManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      emittedArtifacts: $ObjectMetadata.Link<KotobaEdnArtifact, true>;
       monitoringNode: $ObjectMetadata.Link<MeshObservatoryNode, false>;
-      referencingResult: $ObjectMetadata.Link<IpAnalysisResult, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +178,21 @@ export interface ActorManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorName'
+       *   display name: 'ActorDid'
        */
-      actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ActorVersion'
+       *   display name: 'CanonicalTargetId'
        */
-      actorVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Capabilities'
+       */
+      capabilities: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +226,27 @@ export interface ActorManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManifestHash'
+       *   display name: 'ManifestVersion'
        */
-      manifestHash: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiredCapabilities'
+       *   display name: 'OntologyVerificationState'
        */
-      requiredCapabilities: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriggerTopic'
+       *   display name: 'PublishedAt'
        */
-      triggerTopic: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

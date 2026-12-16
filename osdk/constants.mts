@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-ipaddress-actor" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-ipaddress-actor-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.ipaddressactormesh" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.ipaddressactorontology" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiIpaddressActor" as const;
 export const ONTOLOGY_DISPLAY_NAME = "IPAddress Actor Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for IP address network intelligence actors that ingest, analyze, and publish IP network data through the KOTOBA mesh observatory." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/ipaddress-actor-mesh-osdk/1" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for IP network allocation tracking, mesh observatory deployment, and Kotoba S-form artifact lifecycle management within the itonami actor platform." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "ipaddressActorOntologyToRepositoryAnchor",
+    "fromObject": "IpAllocationRecord",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "ipaddressActorOntologyToCanonicalParent",
+    "fromObject": "IpAllocationRecord",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 1 as const;
+export const SDK_PACKAGE_NAME = "@itonami/ipaddress-actor-ontology-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,16 +39,16 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "IpNetworkBlock": "entityId",
   "IpAllocationRecord": "entityId",
-  "MeshObservatoryNode": "entityId",
-  "ActorManifest": "entityId",
+  "IpNetworkBlock": "entityId",
   "IpAnalysisResult": "entityId",
-  "KotobaEdnArtifact": "entityId"
+  "MeshObservatoryNode": "entityId",
+  "KotobaEdnArtifact": "entityId",
+  "ActorManifest": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "ingest-ip-network-block": {
-    "objectType": "IpNetworkBlock",
+    "objectType": "IpAllocationRecord",
     "primaryKey": "entityId"
   },
   "analyze-ip-block-coverage": {

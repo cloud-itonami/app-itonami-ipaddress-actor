@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishActorManifest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorName: {
-      displayName: 'ActorName';
+    actorDid: {
+      displayName: 'ActorDid';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    actorVersion: {
-      displayName: 'ActorVersion';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capabilities: {
+      displayName: 'Capabilities';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,22 +59,28 @@ export namespace publishActorManifest {
       nullable: false;
       type: 'string';
     };
-    manifestHash: {
-      displayName: 'ManifestHash';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    requiredCapabilities: {
-      displayName: 'RequiredCapabilities';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    triggerTopic: {
-      displayName: 'TriggerTopic';
+    manifestVersion: {
+      displayName: 'ManifestVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +98,14 @@ export namespace publishActorManifest {
   };
 
   /**
-   * Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID.
+   * Publish or update the actor-manifest.jsonld with current capabilities and DID binding.
    */
   export interface Params {
-    readonly actorName: ActionParam.PrimitiveType<'string'>;
+    readonly actorDid: ActionParam.PrimitiveType<'string'>;
 
-    readonly actorVersion: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capabilities: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +117,13 @@ export namespace publishActorManifest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly manifestHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly manifestVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly requiredCapabilities?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly triggerTopic: ActionParam.PrimitiveType<'string'>;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace publishActorManifest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID.
+     * Publish or update the actor-manifest.jsonld with current capabilities and DID binding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishActorManifest.Params,
@@ -132,29 +148,31 @@ export namespace publishActorManifest {
 }
 
 /**
- * Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID.
+ * Publish or update the actor-manifest.jsonld with current capabilities and DID binding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorName
- * @param {ActionParam.PrimitiveType<"string">} actorVersion
+ * @param {ActionParam.PrimitiveType<"string">} actorDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} capabilities
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [manifestHash]
- * @param {ActionParam.PrimitiveType<"string">} [requiredCapabilities]
- * @param {ActionParam.PrimitiveType<"string">} triggerTopic
+ * @param {ActionParam.PrimitiveType<"string">} manifestVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishActorManifest extends ActionDefinition<publishActorManifest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishActorManifest';
-    description: 'Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID.';
+    description: 'Publish or update the actor-manifest.jsonld with current capabilities and DID binding.';
     displayName: 'Publish Actor Manifest';
     modifiedEntities: {
       ActorManifest: {

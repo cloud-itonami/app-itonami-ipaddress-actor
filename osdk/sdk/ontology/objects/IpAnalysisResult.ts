@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IpNetworkBlock } from './IpNetworkBlock.js';
-import type { ActorManifest } from './ActorManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,26 @@ import type {
 
 export namespace IpAnalysisResult {
   export type PropertyKeys =
-    | 'allocatedCount'
     | 'analysisTimestamp'
-    | 'analyzedBlockCidr'
+    | 'anomalyCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fragmentationScore'
     | 'governanceStatus'
-    | 'totalAddresses'
+    | 'hasAnomalies'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'utilizationRatio'
     | 'validationDigest';
 
   export interface Links {
-    readonly analyzedNetworkBlock: $SingleLinkAccessor<IpNetworkBlock>;
-    readonly referencedManifests: ActorManifest.ObjectSet;
+    readonly analyzedBlock: $SingleLinkAccessor<IpNetworkBlock>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AllocatedCount'
-     */
-    readonly allocatedCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -52,9 +46,15 @@ export namespace IpAnalysisResult {
     /**
      *   property status: active
      *
-     *   display name: 'AnalyzedBlockCidr'
+     *   display name: 'AnomalyCount'
      */
-    readonly analyzedBlockCidr: $PropType['string'] | undefined;
+    readonly anomalyCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,27 +82,39 @@ export namespace IpAnalysisResult {
     /**
      *   property status: active
      *
+     *   display name: 'FragmentationScore'
+     */
+    readonly fragmentationScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalAddresses'
+     *   display name: 'HasAnomalies'
      */
-    readonly totalAddresses: $PropType['integer'] | undefined;
+    readonly hasAnomalies: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UtilizationRatio'
-     */
-    readonly utilizationRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface IpAnalysisResult extends $ObjectTypeDefinition {
     strictProps: IpAnalysisResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IpAnalysisResult';
-    description: 'The output of an IP address analysis run, containing computed metrics and classifications for a network block.';
+    description: 'Output of the analyzeIpBlockCoverage action — coverage metrics, fragmentation score, and anomaly flags for a network block.';
     displayName: 'IP Analysis Result';
     icon: {
       type: 'blueprint';
@@ -148,25 +160,18 @@ export interface IpAnalysisResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      analyzedNetworkBlock: $ObjectMetadata.Link<IpNetworkBlock, false>;
-      referencedManifests: $ObjectMetadata.Link<ActorManifest, true>;
+      analyzedBlock: $ObjectMetadata.Link<IpNetworkBlock, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AllocatedCount'
-       */
-      allocatedCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,9 +181,15 @@ export interface IpAnalysisResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnalyzedBlockCidr'
+       *   display name: 'AnomalyCount'
        */
-      analyzedBlockCidr: $PropertyDef<'string', 'nullable', 'single'>;
+      anomalyCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,27 +217,39 @@ export interface IpAnalysisResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FragmentationScore'
+       */
+      fragmentationScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalAddresses'
+       *   display name: 'HasAnomalies'
        */
-      totalAddresses: $PropertyDef<'integer', 'nullable', 'single'>;
+      hasAnomalies: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UtilizationRatio'
-       */
-      utilizationRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

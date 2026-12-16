@@ -2,7 +2,7 @@
   "actionTypes": {
     "analyze-ip-block-coverage": {
       "apiName": "analyze-ip-block-coverage",
-      "description": "Run analysis on an IP network block to compute utilization metrics and allocation statistics.",
+      "description": "Run coverage analysis on an IP network block, producing fragmentation and anomaly metrics.",
       "displayName": "Analyze IP Block Coverage",
       "operations": [
         {
@@ -11,31 +11,31 @@
         }
       ],
       "parameters": {
-        "allocatedCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AllocatedCount",
-          "required": true,
-          "typeClasses": []
-        },
         "analysisTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "AnalysisTimestamp",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "analyzedBlockCidr": {
+        "anomalyCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AnomalyCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AnalyzedBlockCidr",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -92,6 +92,15 @@
             }
           }
         },
+        "fragmentationScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "FragmentationScore",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -127,13 +136,31 @@
             }
           }
         },
-        "totalAddresses": {
+        "hasAnomalies": {
           "dataType": {
-            "type": "integer"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "TotalAddresses",
-          "required": true,
+          "displayName": "HasAnomalies",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -142,15 +169,6 @@
           },
           "description": "",
           "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "utilizationRatio": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "UtilizationRatio",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +187,7 @@
     },
     "deploy-mesh-observatory": {
       "apiName": "deploy-mesh-observatory",
-      "description": "Deploy a new KOTOBA mesh observatory node with specified placement tier and zone spread.",
+      "description": "Deploy a new KOToba mesh observatory node to the edge tier with KSE topic subscription.",
       "displayName": "Deploy Mesh Observatory",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,12 +294,21 @@
             }
           }
         },
-        "isOnline": {
+        "isHealthy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsOnline",
+          "displayName": "IsHealthy",
+          "required": true,
+          "typeClasses": []
+        },
+        "kseTopic": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KseTopic",
           "required": false,
           "typeClasses": []
         },
@@ -294,6 +330,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "placementTier": {
           "dataType": {
             "type": "string"
@@ -303,13 +348,13 @@
           "required": true,
           "typeClasses": []
         },
-        "spreadZone": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SpreadZone",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,21 +381,48 @@
     },
     "ingest-ip-network-block": {
       "apiName": "ingest-ip-network-block",
-      "description": "Ingest a new IP network block from APNIC or RIR source data into the KOTOBA mesh.",
+      "description": "Ingest a new IP allocation record from APNIC or other registry data into the ontology.",
       "displayName": "Ingest IP Network Block",
       "operations": [
         {
-          "objectTypeApiName": "IpNetworkBlock",
+          "objectTypeApiName": "IpAllocationRecord",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "cidrNotation": {
+        "addressCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AddressCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "allocationDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AllocationDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CidrNotation",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cidrBlock": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CidrBlock",
           "required": true,
           "typeClasses": []
         },
@@ -443,40 +515,40 @@
             }
           }
         },
-        "ingestedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IngestedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "prefixLength": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PrefixLength",
-          "required": true,
-          "typeClasses": []
-        },
-        "rirSource": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RirSource",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registryName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegistryName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +575,7 @@
     },
     "publish-actor-manifest": {
       "apiName": "publish-actor-manifest",
-      "description": "Compile and publish an actor manifest to the KOTOBA mesh control datoms via CID.",
+      "description": "Publish or update the actor-manifest.jsonld with current capabilities and DID binding.",
       "displayName": "Publish Actor Manifest",
       "operations": [
         {
@@ -512,21 +584,30 @@
         }
       ],
       "parameters": {
-        "actorName": {
+        "actorDid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorName",
+          "displayName": "ActorDid",
           "required": true,
           "typeClasses": []
         },
-        "actorVersion": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorVersion",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capabilities": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Capabilities",
           "required": true,
           "typeClasses": []
         },
@@ -619,31 +700,40 @@
             }
           }
         },
-        "manifestHash": {
+        "manifestVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ManifestHash",
-          "required": false,
-          "typeClasses": []
-        },
-        "requiredCapabilities": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RequiredCapabilities",
-          "required": false,
-          "typeClasses": []
-        },
-        "triggerTopic": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TriggerTopic",
+          "displayName": "ManifestVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +760,7 @@
     },
     "seed-kotoba-edn-artifact": {
       "apiName": "seed-kotoba-edn-artifact",
-      "description": "Initialize or seed a KOTOBA EDN artifact for IP network data ingestion.",
+      "description": "Create a new Kotoba EDN artifact from seed or merged network data for mesh distribution.",
       "displayName": "Seed Kotoba EDN Artifact",
       "operations": [
         {
@@ -679,21 +769,30 @@
         }
       ],
       "parameters": {
-        "artifactPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ArtifactPath",
-          "required": true,
-          "typeClasses": []
-        },
         "artifactType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ArtifactType",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -786,31 +885,31 @@
             }
           }
         },
-        "isCompiled": {
+        "isPublished": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCompiled",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastModified": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastModified",
-          "required": false,
-          "typeClasses": []
-        },
-        "recordCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RecordCount",
+          "displayName": "IsPublished",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -838,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ipaddress-actor under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorManifest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -961,17 +1052,16 @@
           "cardinality": "ONE",
           "displayName": "monitoringNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MeshObservatoryNode.monitors-observatory-node.ActorManifest",
+          "linkTypeRid": "ri.MeshObservatoryNode.monitors-node.ActorManifest",
           "objectTypeApiName": "MeshObservatoryNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencingResult",
-          "cardinality": "ONE",
-          "displayName": "referencingResult",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IpAnalysisResult.references-actor-manifest.ActorManifest",
-          "objectTypeApiName": "IpAnalysisResult",
+          "apiName": "emittedArtifacts",
+          "cardinality": "MANY",
+          "displayName": "emittedArtifacts",
+          "linkTypeRid": "ri.ActorManifest.emits-artifact.KotobaEdnArtifact",
+          "objectTypeApiName": "KotobaEdnArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -979,7 +1069,7 @@
         "aliases": [],
         "apiName": "ActorManifest",
         "datasources": [],
-        "description": "A KOTOBA actor manifest artifact that defines the actor's components, triggers, and capabilities for the ipaddress domain.",
+        "description": "The actor-manifest.jsonld artifact describing actor identity, capabilities, and DID binding.",
         "displayName": "Actor Manifest",
         "icon": {
           "color": "#2D72D2",
@@ -989,24 +1079,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actorName": {
+          "actorDid": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorName",
-            "rid": "ri.ActorManifest.actorName",
+            "displayName": "ActorDid",
+            "rid": "ri.ActorManifest.actorDid",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "actorVersion": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorVersion",
-            "rid": "ri.ActorManifest.actorVersion",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorManifest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capabilities": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Capabilities",
+            "rid": "ri.ActorManifest.capabilities",
             "status": {
               "type": "active"
             },
@@ -1073,36 +1175,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manifestHash": {
+          "manifestVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ManifestHash",
-            "rid": "ri.ActorManifest.manifestHash",
+            "displayName": "ManifestVersion",
+            "rid": "ri.ActorManifest.manifestVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiredCapabilities": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequiredCapabilities",
-            "rid": "ri.ActorManifest.requiredCapabilities",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorManifest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "triggerTopic": {
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.ActorManifest.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TriggerTopic",
-            "rid": "ri.ActorManifest.triggerTopic",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorManifest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1143,7 +1257,7 @@
     "IpAllocationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1152,12 +1266,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentNetworkBlock",
+          "apiName": "parentBlock",
           "cardinality": "ONE",
-          "displayName": "parentNetworkBlock",
+          "displayName": "parentBlock",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IpNetworkBlock.contains-network-block.IpAllocationRecord",
+          "linkTypeRid": "ri.IpNetworkBlock.contains-allocation.IpAllocationRecord",
           "objectTypeApiName": "IpNetworkBlock",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ipaddress-actor-ontology-to-repository-anchor.IpAllocationRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ipaddress-actor-ontology-to-canonical-parent.IpAllocationRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1165,7 +1297,7 @@
         "aliases": [],
         "apiName": "IpAllocationRecord",
         "datasources": [],
-        "description": "An individual IP address allocation event tracked within a network block, sourced from APNIC or RIR data.",
+        "description": "A single IP network block allocation tracked by a regional internet registry (APNIC, ARIN, RIPE, LACNIC, AFRINIC).",
         "displayName": "IP Allocation Record",
         "icon": {
           "color": "#2D72D2",
@@ -1175,12 +1307,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocatedIp": {
+          "addressCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "AllocatedIp",
-            "rid": "ri.IpAllocationRecord.allocatedIp",
+            "displayName": "AddressCount",
+            "rid": "ri.IpAllocationRecord.addressCount",
             "status": {
               "type": "active"
             },
@@ -1199,12 +1331,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "allocationStatus": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AllocationStatus",
-            "rid": "ri.IpAllocationRecord.allocationStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IpAllocationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cidrBlock": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CidrBlock",
+            "rid": "ri.IpAllocationRecord.cidrBlock",
             "status": {
               "type": "active"
             },
@@ -1271,12 +1415,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parentBlockId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ParentBlockId",
-            "rid": "ri.IpAllocationRecord.parentBlockId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IpAllocationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registryName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RegistryName",
+            "rid": "ri.IpAllocationRecord.registryName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IpAllocationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.IpAllocationRecord.status",
             "status": {
               "type": "active"
             },
@@ -1317,7 +1497,7 @@
     "IpAnalysisResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1326,20 +1506,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "analyzedNetworkBlock",
+          "apiName": "analyzedBlock",
           "cardinality": "ONE",
-          "displayName": "analyzedNetworkBlock",
+          "displayName": "analyzedBlock",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IpNetworkBlock.produces-analysis-result.IpAnalysisResult",
+          "linkTypeRid": "ri.IpNetworkBlock.produces-analysis.IpAnalysisResult",
           "objectTypeApiName": "IpNetworkBlock",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "referencedManifests",
-          "cardinality": "MANY",
-          "displayName": "referencedManifests",
-          "linkTypeRid": "ri.IpAnalysisResult.references-actor-manifest.ActorManifest",
-          "objectTypeApiName": "ActorManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1347,7 +1519,7 @@
         "aliases": [],
         "apiName": "IpAnalysisResult",
         "datasources": [],
-        "description": "The output of an IP address analysis run, containing computed metrics and classifications for a network block.",
+        "description": "Output of the analyzeIpBlockCoverage action — coverage metrics, fragmentation score, and anomaly flags for a network block.",
         "displayName": "IP Analysis Result",
         "icon": {
           "color": "#2D72D2",
@@ -1357,18 +1529,6 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocatedCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "AllocatedCount",
-            "rid": "ri.IpAnalysisResult.allocatedCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "analysisTimestamp": {
             "dataType": {
               "type": "timestamp"
@@ -1381,12 +1541,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "analyzedBlockCidr": {
+          "anomalyCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "AnomalyCount",
+            "rid": "ri.IpAnalysisResult.anomalyCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AnalyzedBlockCidr",
-            "rid": "ri.IpAnalysisResult.analyzedBlockCidr",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IpAnalysisResult.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1441,6 +1613,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fragmentationScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "FragmentationScore",
+            "rid": "ri.IpAnalysisResult.fragmentationScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1453,12 +1637,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalAddresses": {
+          "hasAnomalies": {
             "dataType": {
-              "type": "integer"
+              "type": "boolean"
             },
-            "displayName": "TotalAddresses",
-            "rid": "ri.IpAnalysisResult.totalAddresses",
+            "displayName": "HasAnomalies",
+            "rid": "ri.IpAnalysisResult.hasAnomalies",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IpAnalysisResult.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IpAnalysisResult.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1471,18 +1679,6 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.IpAnalysisResult.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "utilizationRatio": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "UtilizationRatio",
-            "rid": "ri.IpAnalysisResult.utilizationRatio",
             "status": {
               "type": "active"
             },
@@ -1511,7 +1707,7 @@
     "IpNetworkBlock": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1520,10 +1716,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "allocationRecords",
+          "apiName": "childRecords",
           "cardinality": "MANY",
-          "displayName": "allocationRecords",
-          "linkTypeRid": "ri.IpNetworkBlock.contains-network-block.IpAllocationRecord",
+          "displayName": "childRecords",
+          "linkTypeRid": "ri.IpNetworkBlock.contains-allocation.IpAllocationRecord",
           "objectTypeApiName": "IpAllocationRecord",
           "status": "ACTIVE"
         },
@@ -1531,8 +1727,17 @@
           "apiName": "analysisResults",
           "cardinality": "MANY",
           "displayName": "analysisResults",
-          "linkTypeRid": "ri.IpNetworkBlock.produces-analysis-result.IpAnalysisResult",
+          "linkTypeRid": "ri.IpNetworkBlock.produces-analysis.IpAnalysisResult",
           "objectTypeApiName": "IpAnalysisResult",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "seedSource",
+          "cardinality": "ONE",
+          "displayName": "seedSource",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaEdnArtifact.seeds-block.IpNetworkBlock",
+          "objectTypeApiName": "KotobaEdnArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1540,7 +1745,7 @@
         "aliases": [],
         "apiName": "IpNetworkBlock",
         "datasources": [],
-        "description": "A CIDR-notation IP network block ingested from RIR or APNIC sources and stored in the KOTOBA mesh.",
+        "description": "A merged or aggregated view of multiple IP allocation records forming a contiguous network block for analysis.",
         "displayName": "IP Network Block",
         "icon": {
           "color": "#2D72D2",
@@ -1550,12 +1755,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cidrNotation": {
+          "aggregateCidr": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CidrNotation",
-            "rid": "ri.IpNetworkBlock.cidrNotation",
+            "displayName": "AggregateCidr",
+            "rid": "ri.IpNetworkBlock.aggregateCidr",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IpNetworkBlock.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "coverageRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CoverageRatio",
+            "rid": "ri.IpNetworkBlock.coverageRatio",
             "status": {
               "type": "active"
             },
@@ -1622,48 +1851,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "IngestedAt",
-            "rid": "ri.IpNetworkBlock.ingestedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
+          "isContiguous": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.IpNetworkBlock.isActive",
+            "displayName": "IsContiguous",
+            "rid": "ri.IpNetworkBlock.isContiguous",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "prefixLength": {
+          "lastMergedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "PrefixLength",
-            "rid": "ri.IpNetworkBlock.prefixLength",
+            "displayName": "LastMergedAt",
+            "rid": "ri.IpNetworkBlock.lastMergedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rirSource": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RirSource",
-            "rid": "ri.IpNetworkBlock.rirSource",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IpNetworkBlock.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IpNetworkBlock.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1704,7 +1933,7 @@
     "KotobaEdnArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1713,12 +1942,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "storageNode",
+          "apiName": "emittingManifest",
           "cardinality": "ONE",
-          "displayName": "storageNode",
+          "displayName": "emittingManifest",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MeshObservatoryNode.stores-edn-artifact.KotobaEdnArtifact",
-          "objectTypeApiName": "MeshObservatoryNode",
+          "linkTypeRid": "ri.ActorManifest.emits-artifact.KotobaEdnArtifact",
+          "objectTypeApiName": "ActorManifest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "seededBlocks",
+          "cardinality": "MANY",
+          "displayName": "seededBlocks",
+          "linkTypeRid": "ri.KotobaEdnArtifact.seeds-block.IpNetworkBlock",
+          "objectTypeApiName": "IpNetworkBlock",
           "status": "ACTIVE"
         }
       ],
@@ -1726,7 +1963,7 @@
         "aliases": [],
         "apiName": "KotobaEdnArtifact",
         "datasources": [],
-        "description": "A KOTOBA EDN data artifact used for IP network data ingestion, seeding, and mesh control datoms.",
+        "description": "An EDN-format artifact produced by the actor pipeline — seed data, merged network data, or published manifests.",
         "displayName": "Kotoba EDN Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1736,24 +1973,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "artifactPath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ArtifactPath",
-            "rid": "ri.KotobaEdnArtifact.artifactPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "artifactType": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ArtifactType",
             "rid": "ri.KotobaEdnArtifact.artifactType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaEdnArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentDigest",
+            "rid": "ri.KotobaEdnArtifact.contentDigest",
             "status": {
               "type": "active"
             },
@@ -1820,36 +2069,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCompiled": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCompiled",
-            "rid": "ri.KotobaEdnArtifact.isCompiled",
+            "displayName": "IsPublished",
+            "rid": "ri.KotobaEdnArtifact.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastModified",
-            "rid": "ri.KotobaEdnArtifact.lastModified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaEdnArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RecordCount",
-            "rid": "ri.KotobaEdnArtifact.recordCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaEdnArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1890,7 +2139,7 @@
     "MeshObservatoryNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1899,19 +2148,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "managedManifests",
+          "apiName": "monitoredManifests",
           "cardinality": "MANY",
-          "displayName": "managedManifests",
-          "linkTypeRid": "ri.MeshObservatoryNode.monitors-observatory-node.ActorManifest",
+          "displayName": "monitoredManifests",
+          "linkTypeRid": "ri.MeshObservatoryNode.monitors-node.ActorManifest",
           "objectTypeApiName": "ActorManifest",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "storedArtifacts",
-          "cardinality": "MANY",
-          "displayName": "storedArtifacts",
-          "linkTypeRid": "ri.MeshObservatoryNode.stores-edn-artifact.KotobaEdnArtifact",
-          "objectTypeApiName": "KotobaEdnArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1919,7 +2160,7 @@
         "aliases": [],
         "apiName": "MeshObservatoryNode",
         "datasources": [],
-        "description": "A KOTOBA mesh observatory node running on KSE that processes IP address actor triggers and publishes control datoms.",
+        "description": "A node in the KOToba mesh observatory that monitors actor health, KSE topics, and edge-tier placement.",
         "displayName": "Mesh Observatory Node",
         "icon": {
           "color": "#2D72D2",
@@ -1929,6 +2170,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MeshObservatoryNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1989,12 +2242,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOnline": {
+          "isHealthy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOnline",
-            "rid": "ri.MeshObservatoryNode.isOnline",
+            "displayName": "IsHealthy",
+            "rid": "ri.MeshObservatoryNode.isHealthy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kseTopic": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KseTopic",
+            "rid": "ri.MeshObservatoryNode.kseTopic",
             "status": {
               "type": "active"
             },
@@ -2025,6 +2290,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MeshObservatoryNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "placementTier": {
             "dataType": {
               "type": "string"
@@ -2037,12 +2314,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "spreadZone": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SpreadZone",
-            "rid": "ri.MeshObservatoryNode.spreadZone",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MeshObservatoryNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2079,54 +2356,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ipaddressActorOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ipaddressActorOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ipaddress-actor-ontology-to-repository-anchor.IpAllocationRecord",
+          "objectTypeApiName": "IpAllocationRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ipaddressActorOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ipaddressActorOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ipaddress-actor-ontology-to-canonical-parent.IpAllocationRecord",
+          "objectTypeApiName": "IpAllocationRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiIpaddressActor",
-    "description": "Ontology for IP address network intelligence actors that ingest, analyze, and publish IP network data through the KOTOBA mesh observatory.",
+    "description": "Governed ontology for IP network allocation tracking, mesh observatory deployment, and Kotoba S-form artifact lifecycle management within the itonami actor platform.",
     "displayName": "IPAddress Actor Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ipaddress-actor-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

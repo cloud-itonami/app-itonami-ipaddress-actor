@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MeshObservatoryNode } from './MeshObservatoryNode.js';
+import type { ActorManifest } from './ActorManifest.js';
+import type { IpNetworkBlock } from './IpNetworkBlock.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,44 @@ import type {
 
 export namespace KotobaEdnArtifact {
   export type PropertyKeys =
-    | 'artifactPath'
     | 'artifactType'
+    | 'canonicalTargetId'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompiled'
-    | 'lastModified'
-    | 'recordCount'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly storageNode: $SingleLinkAccessor<MeshObservatoryNode>;
+    readonly emittingManifest: $SingleLinkAccessor<ActorManifest>;
+    readonly seededBlocks: IpNetworkBlock.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactPath'
-     */
-    readonly artifactPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ArtifactType'
      */
     readonly artifactType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentDigest'
+     */
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,21 @@ export namespace KotobaEdnArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompiled'
+     *   display name: 'IsPublished'
      */
-    readonly isCompiled: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +146,7 @@ export interface KotobaEdnArtifact extends $ObjectTypeDefinition {
     strictProps: KotobaEdnArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaEdnArtifact';
-    description: 'A KOTOBA EDN data artifact used for IP network data ingestion, seeding, and mesh control datoms.';
+    description: 'An EDN-format artifact produced by the actor pipeline — seed data, merged network data, or published manifests.';
     displayName: 'Kotoba EDN Artifact';
     icon: {
       type: 'blueprint';
@@ -146,13 +155,14 @@ export interface KotobaEdnArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      storageNode: $ObjectMetadata.Link<MeshObservatoryNode, false>;
+      emittingManifest: $ObjectMetadata.Link<ActorManifest, false>;
+      seededBlocks: $ObjectMetadata.Link<IpNetworkBlock, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +171,21 @@ export interface KotobaEdnArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactPath'
-       */
-      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ArtifactType'
        */
       artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentDigest'
+       */
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +219,21 @@ export interface KotobaEdnArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompiled'
+       *   display name: 'IsPublished'
        */
-      isCompiled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
